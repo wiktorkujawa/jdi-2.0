@@ -13,6 +13,7 @@ import {
 import MastheadSlider from '@/fields/elements/MastheadSlider'
 
 import { revalidatePage } from './hooks/revalidatePage'
+import { validatePageSlug } from '@/utils/helpers'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -35,6 +36,10 @@ export const Pages: CollectionConfig = {
       name: 'slug',
       type: 'text',
       unique: true,
+      admin: {
+        description: 'Leave empty for the homepage. Only one homepage is allowed.',
+      },
+      validate: validatePageSlug,
     },
     {
       name: 'isMasthead',

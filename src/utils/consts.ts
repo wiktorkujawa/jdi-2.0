@@ -49,3 +49,4 @@ export const RAW_EXTENSIONS = [
 ]
 
 export const STATIC_PAGES = ['experience']
+export const NO_SLASHES_REGEXP = /^\/+|\/+$/;

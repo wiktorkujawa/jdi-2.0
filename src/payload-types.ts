@@ -192,6 +192,9 @@ export interface Media {
 export interface Page {
   id: string;
   title?: string | null;
+  /**
+   * Leave empty for the homepage. Only one homepage is allowed.
+   */
   slug?: string | null;
   isMasthead?: boolean | null;
   feature?: ('slider' | 'banner') | null;
