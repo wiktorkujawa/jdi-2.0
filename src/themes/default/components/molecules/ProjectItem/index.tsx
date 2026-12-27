@@ -1,15 +1,11 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
-import clsx from 'clsx'
-
 import { Media, Project } from '@/payload-types'
 
 import { TABLET_WIDTH } from '@/utils/consts'
 
 import Button from '../../atoms/Button'
-
-import styles from './ProjectItem.module.css'
 
 const ProjectItem = (field: Project) => {
   const media = field.media as Media
@@ -24,12 +20,7 @@ const ProjectItem = (field: Project) => {
   const { description, name, buttons, mediaUrl } = field
 
   return (
-    <article
-      className={clsx(
-        styles['m-project-item'],
-        'group card bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 flex flex-col h-full',
-      )}
-    >
+    <article className="m-project-item group card bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 flex flex-col h-full">
       <figure className="relative overflow-hidden bg-linear-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20">
         <Link target="_blank" href={mediaUrl || '#'} className="block">
           {resourceType === 'video' ? (

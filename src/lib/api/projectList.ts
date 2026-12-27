@@ -1,17 +1,22 @@
-import { ProjectList } from '@/payload-types'
+import { cacheLife, cacheTag } from 'next/cache'
 
-import { serverURL } from '@/utils/consts'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
 
 export const getProjectListData = async () => {
+  'use cache'
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
+  cacheTag('project-list')
   try {
-    const projectListRes = await fetch(`${serverURL}/read-api/project-list`, {
-      cache: 'force-cache',
-      next: {
-        tags: ['project-list'],
-      },
+    const payload = await getPayload({
+      config: configPromise,
     })
-    const projectList: ProjectList = await projectListRes.json()
-    return projectList
+
+    const data = await payload.findGlobal({
+      slug: 'projectList',
+    })
+
+    return data
   } catch (error) {
     console.error('Error fetching project list:', error)
     return null

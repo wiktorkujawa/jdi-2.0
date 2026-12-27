@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { getConfig } from '@/lib/api/config'
+import { getConfig, getThemeName } from '@/lib/api/config'
 import { getPageData } from '@/lib/api/pages'
 import DynamicTemplateComponent from '@/themes/TemplateResolver'
 import { generateMeta } from '@/utils/generateMetadata'
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ExperiencePage() {
   const data = await getPageData('experience')
   const config = await getConfig()
-  const themeName = config?.selectedTheme?.name || 'default'
+  const themeName = getThemeName(config)
 
   if (!data) {
     return notFound()

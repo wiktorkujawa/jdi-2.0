@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { getConfig } from '@/lib/api/config'
+import { getConfig, getThemeName } from '@/lib/api/config'
 import { getPageData } from '@/lib/api/pages'
 import DynamicTemplateComponent from '@/themes/TemplateResolver'
 import { generateMeta } from '@/utils/generateMetadata'
@@ -21,7 +21,7 @@ export default async function HomePage() {
   const data = await getPageData()
   const config = await getConfig()
 
-  const themeName = config?.selectedTheme?.name || 'default'
+  const themeName = getThemeName(config)
 
   if (!data) {
     return notFound()

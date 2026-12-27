@@ -5,60 +5,69 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
+    "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
-    "lint": "cross-env NODE_OPTIONS=--no-deprecation next lint",
+    "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "pnpm run test:int && pnpm run test:e2e",
+    "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
+    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
   },
   "dependencies": {
-    "@payloadcms/db-mongodb": "3.68.3",
-    "@payloadcms/next": "3.68.3",
-    "@payloadcms/payload-cloud": "3.68.3",
-    "@payloadcms/plugin-cloud-storage": "^3.68.3",
-    "@payloadcms/plugin-seo": "^3.68.3",
-    "@payloadcms/richtext-lexical": "3.68.3",
-    "@payloadcms/ui": "3.68.3",
-    "@tailwindcss/postcss": "^4.1.17",
-    "cloudinary": "^2.8.0",
+    "@payloadcms/db-mongodb": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/payload-cloud": "3.97.0",
+    "@payloadcms/plugin-cloud-storage": "^3.97.0",
+    "@payloadcms/plugin-seo": "^3.97.0",
+    "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/ui": "3.97.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "cloudinary": "^2.12.1",
     "clsx": "^2.1.1",
     "cross-env": "^7.0.3",
+    "dotenv": "^18.0.10",
     "graphql": "^16.12.0",
     "keen-slider": "^6.8.6",
-    "next": "15.5.9",
-    "payload": "3.68.3",
+    "next": "16.4.6",
+    "payload": "3.97.0",
     "postcss": "^8.5.6",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "sharp": "0.32.6",
-    "tailwindcss": "^4.1.17"
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "sharp": "0.35.4",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.3",
+    "@playwright/test": "^1.66.1",
     "@svgr/webpack": "^8.1.0",
+    "@testing-library/react": "^16.3.3",
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
-    "@types/node": "^22.19.1",
-    "@types/react": "19.2.3",
+    "@types/node": "^22.19.9",
+    "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "eslint": "^9.39.1",
-    "eslint-config-next": "15.5.9",
+    "@vitejs/plugin-react": "^4.7.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.4.6",
+    "jsdom": "^31.3.0",
     "prettier": "^3.7.4",
-    "typescript": "5.7.3"
+    "tsx": "^4.23.16",
+    "typescript": "5.7.3",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^4.1.12"
   },
   "engines": {
-    "node": "^18.20.2 || >=20.9.0",
-    "pnpm": "^9 || ^10"
+    "node": "^22.23.5 || ^24.22.3 || >=26.13.1",
+    "pnpm": "^9 || ^10 || ^11"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "sharp"
-    ],
-    "ignoredBuiltDependencies": [
-      "esbuild"
+      "sharp",
+      "esbuild",
+      "unrs-resolver"
     ]
   }
 }

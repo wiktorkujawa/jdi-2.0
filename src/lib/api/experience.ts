@@ -1,17 +1,22 @@
-import { Experience } from '@/payload-types'
+import { cacheLife, cacheTag } from 'next/cache'
 
-import { serverURL } from '@/utils/consts'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
 
 export const getExperienceData = async () => {
+  'use cache'
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
+  cacheTag('experience')
   try {
-    const experienceRes = await fetch(`${serverURL}/read-api/experience`, {
-      cache: 'force-cache',
-      next: {
-        tags: ['experience'],
-      },
+    const payload = await getPayload({
+      config: configPromise,
     })
-    const experience: Experience = await experienceRes.json()
-    return experience
+
+    const data = await payload.findGlobal({
+      slug: 'experience',
+    })
+
+    return data
   } catch (error) {
     console.error('Error fetching experience:', error)
     return null
