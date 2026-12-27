@@ -1,28 +1,102 @@
-import { PaginatedDocs } from 'payload'
+import { cacheLife, cacheTag } from 'next/cache'
 
-import { Page } from '@/payload-types'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
 
-import { serverURL } from '@/utils/consts'
+import { STATIC_PAGES } from '@/utils/consts'
 
-export const getPageData = async (slug: string = 'home') => {
+export const getPageData = async (slug?: string) => {
+  'use cache'
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
   try {
-    const pageRes = await fetch(`${serverURL}/read-api/pages/${slug}`, {
-      cache: 'force-cache',
+    const payload = await getPayload({
+      config: configPromise,
     })
-    if (!pageRes.ok) return null
-    const page: Page = await pageRes.json()
-    return page
+
+    const whereClause = slug
+      ? {
+          slug: {
+            equals: slug,
+          },
+        }
+      : {
+          slug: {
+            exists: false,
+          },
+        }
+
+    const data = await payload.find({
+      collection: 'pages',
+      where: whereClause,
+    })
+    return data.docs[0]
   } catch (error) {
     console.error('Error fetching page:', error)
     return null
   }
 }
 
+export const getSitemapData = async () => {
+  'use cache'
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
+  cacheTag('sitemap')
+  try {
+    const payload = await getPayload({
+      config: configPromise,
+    })
+
+    const data = await payload.find({
+      collection: 'pages',
+      pagination: false,
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
+    })
+
+    return data
+  } catch (error) {
+    console.error('Error fetching pages:', error)
+    return null
+  }
+}
+
+// aka top-level pages
 export const getPagesData = async () => {
   try {
-    const pageRes = await fetch(`${serverURL}/read-api/pages`)
-    const pages: PaginatedDocs<Page> = await pageRes.json()
-    return pages
+    const payload = await getPayload({
+      config: configPromise,
+    })
+
+    const data = await payload.find({
+      collection: 'pages',
+      pagination: false,
+      where: {
+        and: [
+          {
+            slug: {
+              exists: true,
+            },
+          },
+          {
+            slug: {
+              not_equals: null,
+            },
+          },
+          {
+            slug: {
+              not_in: STATIC_PAGES,
+            },
+          },
+        ],
+      },
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
+    })
+
+    return data
   } catch (error) {
     console.error('Error fetching pages:', error)
     return null

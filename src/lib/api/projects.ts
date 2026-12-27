@@ -1,19 +1,27 @@
-import { PaginatedDocs } from 'payload'
+import { cacheLife, cacheTag } from 'next/cache'
 
-import { Project } from '@/payload-types'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
 
-import { PROJECT_TYPES, serverURL } from '@/utils/consts'
+import { PROJECT_TYPES } from '@/utils/consts'
 
 export const getProjects = async (type?: (typeof PROJECT_TYPES)[number] | null) => {
+  'use cache'
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
+  cacheTag('projects-block')
   try {
-    const projectListRes = await fetch(`${serverURL}/read-api/projects?type=${type}`, {
-      cache: 'force-cache',
-      next: {
-        tags: ['projects-block'],
-      },
+    const payload = await getPayload({
+      config: configPromise,
     })
-    const projectList: PaginatedDocs<Project> = await projectListRes.json()
-    return projectList.docs
+    const whereClause = type ? { where: { type: { in: [type] } } } : {}
+
+    const data = await payload.find({
+      pagination: false,
+      collection: 'projects',
+      ...whereClause,
+    })
+
+    return data.docs
   } catch (error) {
     console.error('Error fetching projects:', error)
     return null
@@ -22,11 +30,15 @@ export const getProjects = async (type?: (typeof PROJECT_TYPES)[number] | null) 
 
 export const getProjectBySlug = async (slug: string) => {
   try {
-    const projectRes = await fetch(`${serverURL}/read-api/projects/${slug}`, {
-      cache: 'force-cache',
+    const payload = await getPayload({
+      config: configPromise,
     })
-    const project: Project = await projectRes.json()
-    return project
+    const data = await payload.find({
+      pagination: false,
+      collection: 'projects',
+      where: { slug: { equals: slug } },
+    })
+    return data.docs[0]
   } catch (error) {
     console.error('Error fetching project:', error)
     return null

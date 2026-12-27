@@ -1,8 +1,6 @@
 import Image from 'next/image'
 import NextLink from 'next/link'
 
-import clsx from 'clsx'
-
 import { Media, Project } from '@/payload-types'
 
 import { TABLET_WIDTH } from '@/utils/consts'
@@ -25,10 +23,10 @@ const ProjectItem = (field: Project) => {
   const { description, name, buttons, mediaUrl } = field
 
   return (
-    <article className={clsx(styles['m-project-item'], 'text-center lg:w-1/2 px-2 w-full')}>
+    <article className="m-project-item text-center lg:w-1/2 px-2 w-full">
       <figure>
         <NextLink target="_blank" href={mediaUrl || '#'}>
-          <h3 className={clsx(styles['m-project-item--header'])}>Project </h3>
+          <h3 className={styles['m-project-item--header']}>Project </h3>
           <h4 title={name || ''} className="text-h3 font-bold mb-4 line-clamp-1">
             {name}
           </h4>
