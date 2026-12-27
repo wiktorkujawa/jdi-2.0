@@ -1,11 +1,11 @@
 import { MetadataRoute } from 'next'
 
-import { getPagesData } from '@/lib/api/pages'
+import { getSitemapData } from '@/lib/api/pages'
 
 const relativeLink = (link: string) => (link[0] == '/' ? link : `/${link}`)
 
 const getPages = async () => {
-  const data = await getPagesData()
+  const data = await getSitemapData()
 
   if (!data) {
     return []

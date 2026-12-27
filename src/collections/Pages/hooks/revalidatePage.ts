@@ -1,4 +1,4 @@
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 import { CollectionAfterChangeHook } from 'payload'
 
@@ -9,4 +9,7 @@ import { formatSlug } from '@/utils/formatSlug'
 export const revalidatePage: CollectionAfterChangeHook<Page> = async ({ doc }) => {
   const slug = formatSlug(doc.slug || '')
   revalidatePath(slug)
+  revalidateTag('sitemap', {
+    expire: 0,
+  })
 }

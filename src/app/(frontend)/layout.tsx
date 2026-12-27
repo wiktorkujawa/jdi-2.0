@@ -3,7 +3,7 @@ import React from 'react'
 import { Metadata, Viewport } from 'next'
 
 import '@/assets/css/global.css'
-import { getConfig } from '@/lib/api/config'
+import { getConfig, getThemeName } from '@/lib/api/config'
 import DynamicTheme from '@/themes/ThemeResolver'
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
 
   const config = await getConfig()
 
-  const themeName = config?.selectedTheme?.name || 'default'
+  const themeName = getThemeName(config)
 
   return <DynamicTheme theme={themeName}>{children}</DynamicTheme>
 }

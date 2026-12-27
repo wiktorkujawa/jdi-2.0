@@ -1,17 +1,22 @@
-import { Brief } from '@/payload-types'
+import { cacheLife, cacheTag } from 'next/cache'
 
-import { serverURL } from '@/utils/consts'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
 
 export const getBriefData = async () => {
+  'use cache'
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
+  cacheTag('brief')
   try {
-    const briefRes = await fetch(`${serverURL}/read-api/brief`, {
-      cache: 'force-cache',
-      next: {
-        tags: ['brief'],
-      },
+    const payload = await getPayload({
+      config: configPromise,
     })
-    const brief: Brief = await briefRes.json()
-    return brief
+
+    const data = await payload.findGlobal({
+      slug: 'brief',
+    })
+
+    return data
   } catch (error) {
     console.error('Error fetching brief:', error)
     return null

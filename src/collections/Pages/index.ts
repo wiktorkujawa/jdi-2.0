@@ -35,6 +35,14 @@ export const Pages: CollectionConfig = {
       name: 'slug',
       type: 'text',
       unique: true,
+      validate: (value: string | null | undefined) => {
+        if (!value) {
+          return true
+        }
+        return /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/.test(value)
+          ? true
+          : 'Slug must contain only lowercase letters, numbers, hyphens, and single slashes between segments'
+      },
     },
     {
       name: 'isMasthead',

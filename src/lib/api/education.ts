@@ -1,17 +1,22 @@
-import { Education } from '@/payload-types'
+import { cacheLife, cacheTag } from 'next/cache'
 
-import { serverURL } from '@/utils/consts'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
 
 export const getEducationData = async () => {
+  'use cache'
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
+  cacheTag('education')
   try {
-    const educationRes = await fetch(`${serverURL}/read-api/education`, {
-      cache: 'force-cache',
-      next: {
-        tags: ['education'],
-      },
+    const payload = await getPayload({
+      config: configPromise,
     })
-    const education: Education = await educationRes.json()
-    return education
+
+    const data = await payload.findGlobal({
+      slug: 'education',
+    })
+
+    return data
   } catch (error) {
     console.error('Error fetching education:', error)
     return null
