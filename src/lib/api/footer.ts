@@ -1,17 +1,22 @@
-import { Footer } from '@/payload-types'
+import { cacheLife, cacheTag } from 'next/cache'
 
-import { serverURL } from '@/utils/consts'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
 
 export const getFooterData = async () => {
+  'use cache'
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
+  cacheTag('footer')
   try {
-    const footerRes = await fetch(`${serverURL}/read-api/footer`, {
-      cache: 'force-cache',
-      next: {
-        tags: ['footer'],
-      },
+    const payload = await getPayload({
+      config: configPromise,
     })
-    const footer: Footer = await footerRes.json()
-    return footer
+
+    const data = await payload.findGlobal({
+      slug: 'footer',
+    })
+
+    return data
   } catch (error) {
     console.error('Error fetching footer:', error)
     return null
