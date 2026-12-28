@@ -1,3 +1,5 @@
+<!-- Title: chore(staging): Promote develop -->
+
 ## Staging release
 
 Promote `develop` to `staging`.
@@ -5,9 +7,10 @@ Promote `develop` to `staging`.
 ## Included changes
 
 <!-- List the pull requests merged into develop since the last staging release.
+     Use the commit/PR form `type(scope): Short description`.
 
-- #00 feat/example
-- #00 fix/example
+- #00 feat(example): Short description
+- #00 fix(example): Short description
 -->
 
 ## Test plan
