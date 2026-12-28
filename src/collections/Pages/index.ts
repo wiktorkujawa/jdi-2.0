@@ -77,11 +77,5 @@ export const Pages: CollectionConfig = {
         SelectedProjectsListBlock,
       ],
     },
-    {
-      name: 'subpages',
-      type: 'relationship',
-      relationTo: 'pages',
-      hasMany: true,
-    },
   ],
 }
