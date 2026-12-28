@@ -400,7 +400,6 @@ export interface Page {
           }
       )[]
     | null;
-  subpages?: (string | Page)[] | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -803,7 +802,6 @@ export interface PagesSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
-  subpages?: T;
   meta?:
     | T
     | {
