@@ -1,67 +1,135 @@
-# Payload Blank Template
+# just-dev-it.com
 
-This template comes configured with the bare minimum to get started on anything you need.
+Portfolio site built with Next.js and Payload CMS. Content lives in MongoDB, media is stored in Cloudinary, and the public pages are rendered with the App Router.
 
-## Quick start
+## Stack
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+- Next.js 16 with Cache Components
+- React 19
+- Payload CMS 3
+- MongoDB
+- Cloudinary
+- Tailwind CSS 4
+- pnpm
 
-## Quick Start - local setup
+## Requirements
 
-To spin up this template locally, follow these steps:
+- Node.js `^22.23.5`, `^24.22.3`, or `>=26.13.1`
+- pnpm `^9`, `^10`, or `^11`
+- MongoDB
+- Cloudinary account
 
-### Clone
+## Local setup
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+1. Clone the repository and install dependencies:
 
-### Development
+```bash
+pnpm install
+```
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URI` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+2. Copy the environment file and fill in the values:
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+```bash
+cp .env.example .env
+```
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+| Variable | Purpose |
+| --- | --- |
+| `PAYLOAD_SECRET` | Payload encryption secret |
+| `DATABASE_URI` | MongoDB connection string |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `NEXT_PUBLIC_CLOUDINARY_NAME` | Cloudinary cloud name |
+| `NEXT_PUBLIC_APP_URL` | Public site URL, for example `http://localhost:3000` |
 
-#### Docker (Optional)
+3. Start the dev server:
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+```bash
+pnpm dev
+```
 
-To do so, follow these steps:
+- Site: [http://localhost:3000](http://localhost:3000)
+- Admin: [http://localhost:3000/admin](http://localhost:3000/admin)
 
-- Modify the `MONGODB_URI` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URI` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
-
-## How it works
-
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
-
-### Collections
-
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
-
-- #### Users (Authentication)
-
-  Users are auth-enabled collections that have access to the admin panel.
-
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/main/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
-
-- #### Media
-
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
+On the first visit to `/admin`, create the initial user.
 
 ### Docker
 
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
+`docker-compose.yml` starts the app and MongoDB. Point `DATABASE_URI` at the `mongo` service, for example `mongodb://mongo:27017/jdi`.
 
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
+```bash
+docker-compose up
+```
 
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
+## Scripts
 
-## Questions
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the Next.js dev server |
+| `pnpm build` | Create a production build |
+| `pnpm start` | Serve the production build |
+| `pnpm lint` | Run ESLint |
+| `pnpm format` | Format the repo with Prettier |
+| `pnpm test:int` | Run Vitest integration tests |
+| `pnpm test:e2e` | Run Playwright end-to-end tests |
+| `pnpm test` | Run integration and e2e tests |
+| `pnpm generate:types` | Regenerate `src/payload-types.ts` |
+| `pnpm generate:importmap` | Regenerate the Payload admin import map |
 
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+Playwright needs a browser install before the first e2e run:
+
+```bash
+pnpm exec playwright install
+```
+
+## Project structure
+
+```text
+src/
+  app/                 Next.js routes, sitemap, robots, Payload admin
+  collections/         Users, Media, Pages, Projects, Skills, Socials, Themes
+  globals/             Navigation, Footer, ProjectList, Experience, Education, Brief, Config
+  lib/api/             Cached Payload local API helpers
+  themes/              `legacy` and `default` themes
+  payload.config.ts    Payload config
+```
+
+The active theme comes from the Config global. Pages are identified by slug:
+
+- empty slug: homepage
+- `experience`: dedicated experience route
+- nested slugs such as `wasm/gpu-backend`: `/[...slug]`
+
+Navigation subpages are derived from those nested slugs.
+
+## Caching
+
+Public data helpers use `'use cache'` with an infinite `cacheLife`. Payload `afterChange` hooks invalidate the matching cache tag with `revalidateTag(tag, { expire: 0 })`. Page changes also revalidate the page path and the `sitemap` tag.
+
+## Git flow
+
+Work happens on prefixed branches:
+
+- `feat/*`
+- `fix/*`
+- `tech/*`
+- `chore/*`
+
+Merge path:
+
+1. feature branch → `develop`
+2. `develop` → `staging`
+3. `staging` → `main`
+
+Pull requests use these templates:
+
+- `.github/pull_request_template.md` — feature, fix, tech, and chore PRs into `develop`
+- `.github/PULL_REQUEST_TEMPLATE/staging.md` — `develop` → `staging`
+- `.github/PULL_REQUEST_TEMPLATE/main.md` — `staging` → `main`
+
+GitHub applies the default template automatically. For a promotion PR, add the template name to the compare URL:
+
+```text
+https://github.com/wiktorkujawa/jdi-2.0/compare/staging...develop?quick_pull=1&template=staging.md
+https://github.com/wiktorkujawa/jdi-2.0/compare/main...staging?quick_pull=1&template=main.md
+```
