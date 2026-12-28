@@ -7,7 +7,7 @@ import { Page } from '@/payload-types'
 import styles from './NavItem.module.css'
 
 interface NavItemProps {
-  page: Page
+  page: Page & { subpages?: Page[] }
   closeNav: () => void
   pathname: string
   level?: number
