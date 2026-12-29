@@ -12,7 +12,7 @@ import {
 } from '@/fields/components'
 import MastheadSlider from '@/fields/elements/MastheadSlider'
 
-import { revalidatePage } from './hooks/revalidatePage'
+import { revalidatePage, revalidatePageDelete } from './hooks/revalidatePage'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -24,6 +24,7 @@ export const Pages: CollectionConfig = {
   },
   hooks: {
     afterChange: [revalidatePage],
+    afterDelete: [revalidatePageDelete],
   },
   fields: [
     {
