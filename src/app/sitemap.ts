@@ -8,7 +8,7 @@ const relativeLink = (link: string) => (link[0] == '/' ? link : `/${link}`)
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   'use cache'
-  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
+  cacheLife('max')
 
   try {
     const payload = await getPayload({

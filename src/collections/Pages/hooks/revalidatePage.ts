@@ -8,7 +8,6 @@ import { formatSlug } from '@/utils/formatSlug'
 
 const revalidatePageCaches = (path: string) => {
   revalidatePath(path)
-  revalidatePath('/sitemap.xml')
   revalidateTag('navigation', {
     expire: 0,
   })
@@ -35,7 +34,10 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
   return doc
 }
 
-export const revalidatePageDelete: CollectionAfterDeleteHook<Page> = ({ doc, req: { context } }) => {
+export const revalidatePageDelete: CollectionAfterDeleteHook<Page> = ({
+  doc,
+  req: { context },
+}) => {
   if (!context.disableRevalidate) {
     revalidatePageCaches(formatSlug(doc.slug || ''))
   }
