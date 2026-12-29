@@ -39,7 +39,6 @@ export const getPageData = async (slug?: string) => {
 export const getSitemapData = async () => {
   'use cache'
   cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
-  cacheTag('sitemap')
   try {
     const payload = await getPayload({
       config: configPromise,
