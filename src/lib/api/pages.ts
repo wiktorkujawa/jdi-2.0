@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from 'next/cache'
+import { cacheLife } from 'next/cache'
 
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
@@ -32,30 +32,6 @@ export const getPageData = async (slug?: string) => {
     return data.docs[0]
   } catch (error) {
     console.error('Error fetching page:', error)
-    return null
-  }
-}
-
-export const getSitemapData = async () => {
-  'use cache'
-  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity })
-  try {
-    const payload = await getPayload({
-      config: configPromise,
-    })
-
-    const data = await payload.find({
-      collection: 'pages',
-      pagination: false,
-      select: {
-        slug: true,
-        updatedAt: true,
-      },
-    })
-
-    return data
-  } catch (error) {
-    console.error('Error fetching pages:', error)
     return null
   }
 }
